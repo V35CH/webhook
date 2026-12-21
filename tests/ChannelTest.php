@@ -3,6 +3,9 @@
 namespace NotificationChannels\Webhook\Test;
 
 use GuzzleHttp\Client;
+use GuzzleHttp\Handler\MockHandler;
+use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Middleware;
 use GuzzleHttp\Psr7\Response;
 use Illuminate\Notifications\Notification;
 use Mockery;
@@ -114,6 +117,22 @@ class ChannelTest extends TestCase
         $channel->send(new TestNotifiable(), new FormTestNotification());
     }
 
+    /** @test */
+    public function it_sends_a_notification_through_a_real_guzzle_client_without_optional_options()
+    {
+        $history = [];
+        $stack = HandlerStack::create(new MockHandler([new Response(200)]));
+        $stack->push(Middleware::history($history));
+        $channel = new WebhookChannel(new Client(['handler' => $stack]));
+
+        $response = $channel->send(new TestNotifiable(), new PlainTestNotification());
+
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertCount(1, $history);
+        $this->assertSame('POST', $history[0]['request']->getMethod());
+        $this->assertSame('{"webhook":"data"}', (string) $history[0]['request']->getBody());
+    }
+
     /**
      * @test
      */
@@ -183,5 +202,13 @@ class FormTestNotification extends Notification
             ->form(['webhook' => 'data'])
             ->userAgent('WebhookAgent')
             ->header('X-Custom', 'CustomHeader');
+    }
+}
+
+class PlainTestNotification extends Notification
+{
+    public function toWebhook($notifiable)
+    {
+        return (new WebhookMessage())->data(['webhook' => 'data']);
     }
 }

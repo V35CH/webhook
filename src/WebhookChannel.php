@@ -26,7 +26,7 @@ class WebhookChannel
      * @param  mixed $notifiable
      * @param  \Illuminate\Notifications\Notification $notification
      *
-     * @return \GuzzleHttp\Psr7\Response
+     * @return \Psr\Http\Message\ResponseInterface
      *
      * @throws \NotificationChannels\Webhook\Exceptions\CouldNotSendNotification
      */

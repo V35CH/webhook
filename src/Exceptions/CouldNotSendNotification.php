@@ -2,18 +2,18 @@
 
 namespace NotificationChannels\Webhook\Exceptions;
 
-use GuzzleHttp\Psr7\Response;
+use Psr\Http\Message\ResponseInterface;
 
 class CouldNotSendNotification extends \Exception
 {
     private $response;
 
     /**
-     * @param Response $response
+     * @param ResponseInterface $response
      * @param string $message
      * @param int|null $code
      */
-    public function __construct(Response $response, string $message, int $code = null)
+    public function __construct(ResponseInterface $response, string $message, ?int $code = null)
     {
         $this->response = $response;
         $this->message = $message;
@@ -23,10 +23,10 @@ class CouldNotSendNotification extends \Exception
     }
 
     /**
-     * @param Response $response
+     * @param ResponseInterface $response
      * @return self
      */
-    public static function serviceRespondedWithAnError(Response $response)
+    public static function serviceRespondedWithAnError(ResponseInterface $response)
     {
         return new self(
             $response,
@@ -35,7 +35,7 @@ class CouldNotSendNotification extends \Exception
     }
 
     /**
-     * @return Response
+     * @return ResponseInterface
      */
     public function getResponse()
     {
